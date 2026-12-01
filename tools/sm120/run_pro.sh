@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
 # Run G-STAR-Pro-8B on an sm_120 GPU (RTX 5090).
 #
-# Pro-8B cannot be paired with its published SR2x refiner on 32 GB:
-#   model 17.95 GiB + oneStep-SR2x_refiner 21.42 GiB = 39.37 GiB  (card has 31.84)
+# Pro-8B cannot be paired with its published SR2x refiners on 32 GB:
+#   model 17.95 GiB + refiner 21.42 GiB = 39.37 GiB  (card has 31.84)
 # The repository also ships a compact g16 export, tokenizer/ (3.25 GiB), which
-# decodes to 1024 px. That pairing is what this wrapper uses by default, because
-# it fits in one process and is faster:
+# decodes to 1024 px. Valid options:
 #
-#   GSTAR_PRO_REFINER=tokenizer  (default)  direct inference.py, ~36 s/image
-#   GSTAR_PRO_REFINER=one_step              staged generate_pro_staged.py, 2048 px
+#   GSTAR_PRO_REFINER=tokenizer  (default)   direct inference.py, 1024 px, ~36 s
+#   GSTAR_PRO_REFINER=refiner                staged, 52-step SR2x, 2048 px  <- max quality
+#   GSTAR_PRO_REFINER=one_step               staged, distilled 1-step SR2x, 2048 px
 #
-# Large or custom exports are staged automatically: sampling finishes, the
+# All three are g16, which is what Pro-8B needs. Anything that does not fit
+# beside the model goes through the staged runner: sampling completes, the
 # language model is freed, then the visual export is loaded.
 #
 # Usage
 #   tools/sm120/run_pro.sh --prompt 'A red apple on a wooden table'
-#   GSTAR_PRO_REFINER=one_step tools/sm120/run_pro.sh --prompt '...' --output out_2048.png
+#   GSTAR_PRO_REFINER=refiner tools/sm120/run_pro.sh --prompt '...' --output out_2048.png
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -68,8 +69,9 @@ if [[ "$REFINER" == "tokenizer" ]]; then
         "$@"
 fi
 
-# Anything else (notably one_step, 21.42 GiB) exceeds the card together with the
-# model, so free the model between sampling and decoding.
+# Anything else (notably refiner/ and oneStep-SR2x_refiner/, 21.42 GiB each)
+# exceeds the card together with the model, so free the model between sampling
+# and decoding.
 exec "$PYTHON" tools/sm120/generate_pro_staged.py \
     --model "$MODEL" \
     --refiner "$REFINER" \

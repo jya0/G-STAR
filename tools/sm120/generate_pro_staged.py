@@ -78,9 +78,10 @@ def parse_args():
     group = parser.add_argument_group("Model")
     group.add_argument("--model", required=True, help="Pro-8B generation folder")
     group.add_argument("--refiner", required=True,
-                       help="visual export: a folder, or the shorthand 'tokenizer' / 'one_step'")
+                       help="visual export: a folder, or the shorthand 'tokenizer' / 'one_step' / "
+                            "'refiner' (the 52-step SR2x export, the highest-quality one)")
     group.add_argument("--refiner-root", default="weights/gstar-pro",
-                       help="repository download holding tokenizer/ and oneStep-SR2x_refiner/")
+                       help="repository download holding tokenizer/, oneStep-SR2x_refiner/ and refiner/")
     group = parser.add_argument_group("Generation")
     group.add_argument("--prompt", required=True)
     group.add_argument("--height", type=int, default=1024)
@@ -103,7 +104,11 @@ def parse_args():
 def resolve_exports(args):
     """Map the shorthands to the folders inside the Hugging Face download."""
     root = Path(args.refiner_root)
-    shorthands = {"tokenizer": root / "tokenizer", "one_step": root / "oneStep-SR2x_refiner"}
+    shorthands = {
+        "tokenizer": root / "tokenizer",
+        "one_step": root / "oneStep-SR2x_refiner",
+        "refiner": root / "refiner",          # 52-step SR2x, the quality reference
+    }
     refiner = Path(shorthands.get(args.refiner, args.refiner))
     if not (refiner / "config.json").is_file():
         raise SystemExit(f"no config.json in {refiner}; pass --refiner <folder> or download the export")

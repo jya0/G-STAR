@@ -88,14 +88,16 @@ if [[ "$DOWNLOAD" == "1" ]]; then
 fi
 
 if [[ "$DOWNLOAD_PRO" == "1" ]]; then
-    # Pro-8B (repo root, 18 GB) plus tokenizer/ (3.25 GB, the g16 decoder) and
-    # oneStep-SR2x_refiner/ (21 GB, optional SR2x quality). The 52-step refiner/
-    # is skipped: same size, slower, no benefit here.
-    echo "==> downloading G-STAR-Pro-8B + tokenizer + one-step refiner (~43 GB) to $ROOT/weights/gstar-pro"
+    # Pro-8B (repo root, 18 GB) plus the three g16 visual exports:
+    #   tokenizer/              3.25 GB, 1024 px, fits beside the model
+    #   refiner/                21 GB, 52-step SR2x, 2048 px, max quality
+    #   oneStep-SR2x_refiner/   21 GB, distilled 1-step SR2x, 2048 px
+    echo "==> downloading G-STAR-Pro-8B + g16 exports (~64 GB) to $ROOT/weights/gstar-pro"
     mkdir -p "$ROOT/weights/gstar-pro"
     HF_HUB_ENABLE_HF_TRANSFER=1 "$VENV/bin/hf" download DAGroup-PKU/G-star \
-        --include "*.safetensors" "*.json" "*.txt" "*.py" "tokenizer/*" "oneStep-SR2x_refiner/*" \
-        --exclude "gstar-*/*" "refiner/*" \
+        --include "*.safetensors" "*.json" "*.txt" "*.py" \
+                  "tokenizer/*" "refiner/*" "oneStep-SR2x_refiner/*" \
+        --exclude "gstar-*/*" \
         --local-dir "$ROOT/weights/gstar-pro"
 fi
 
