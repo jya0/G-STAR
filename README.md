@@ -165,6 +165,8 @@ See the **[Installation & Usage guide](docs/installation-and-usage.md)** for dep
 
 > Inference runs on a single CUDA GPU (verified on an 80 GB H100). Model weights are distributed separately: always pair each checkpoint with the visual refiner released with it, since g8 and g16 exports are incompatible.
 
+> 🖥️ **Running on an RTX 5090 / sm_120?** The upstream setup assumes an H100 with `flash-attn`, and no published flash-attn wheel carries sm_120 kernels. See **[Running G-STAR on an RTX 5090](docs/rtx-5090-sm120.md)**. `tools/sm120/setup.sh` handles the environment and the blockers (no flash-attn wheel, `transformers` 5.x symbol removal, the refiner's shared-memory limit, the 32 GB budget), and both models are verified on a 5090: **Flash-1.7B** in ~12 s per 1024² image, and **Pro-8B** in ~36 s by pairing it with the compact g16 `tokenizer/` export — the documented 8B + 21 GB SR2x refiner pairing needs 39.4 GiB and does not fit.
+
 ## 🗂️ Repository Structure
 
 ```text

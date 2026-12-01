@@ -6,3 +6,6 @@ outputs/
 .pytest_cache/
 .claude/
 *.safetensors
+# local inference artefacts (see tools/sm120 and docs/rtx-5090-sm120.md)
+/weights/
+.venv-sm120/
